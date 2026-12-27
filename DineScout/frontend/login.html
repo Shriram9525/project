@@ -360,7 +360,7 @@ async function login() {
   try {
     const endpoint = window.location.origin.startsWith("http")
       ? `${window.location.origin}/api/auth/login`
-      : "http://localhost:5000/api/auth/login";
+      : "/api/auth/login";
 
     const res = await fetch(endpoint, {
       method: "POST",
