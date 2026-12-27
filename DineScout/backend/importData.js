@@ -25,8 +25,8 @@ async function importData() {
 
       const rating = item["Aggregate rating"];
       const cost = item["Average Cost for two"];
-      const lat = item["Latitude"];
-      const lon = item["Longitude"];
+      const lat = item.latitude ?? item.Latitude;
+      const lon = item.longitude ?? item.Longitude;
 
       if (
         isValidNumber(rating) &&
@@ -38,6 +38,8 @@ async function importData() {
         cleanData.push({
           name: item["Restaurant Name"],
           cuisines: item["Cuisines"],
+          city: item.City, address: item.Address, locality: item.Locality,
+          votes: Number(item.Votes) || 0, priceRange: Number(item["Price range"]) || 1,
           rating: Number(rating),
           cost: Number(cost),
           latitude: Number(lat),
@@ -46,8 +48,8 @@ async function importData() {
       }
     }
 
-    // Clear old data
-    await Restaurant.deleteMany({});
+    if (!cleanData.length) throw new Error("Empty restaurant dataset");
+    if (await Restaurant.exists({})) return process.exit(0);
 
     // Insert new data
     await Restaurant.insertMany(cleanData);
@@ -57,7 +59,7 @@ async function importData() {
     process.exit();
 
   } catch (err) {
-    console.log("❌ Import Error:", err);
+    console.error("Restaurant import failed"); process.exit(1);
   }
 }
 

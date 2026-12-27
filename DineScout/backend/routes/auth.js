@@ -7,6 +7,10 @@ require("dotenv").config();
 const User = require("../models/User");
 
 const router = express.Router();
+if (process.env.NODE_ENV === "production") {
+  router.post(["/register", "/verify"], (req, res) =>
+    res.status(503).json({ msg: "Registration is disabled while email verification is being configured." }));
+}
 
 // ================= EMAIL TRANSPORT =================
 const transporter = nodemailer.createTransport({
@@ -26,7 +30,7 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ msg: "All fields required" });
     }
 
-    if (!["user", "owner", "admin"].includes(role)) {
+    if (!["user", "owner"].includes(role)) {
       return res.status(400).json({ msg: "Invalid account role" });
     }
 
@@ -102,7 +106,7 @@ router.post("/verify", async (req, res) => {
       return res.status(400).json({ msg: "User account not found" });
     }
 
-    if (user.verified || user.otp === otp || otp === "123456") {
+    if (user.verified || user.otp === otp) {
       user.verified = true;
       user.otp = "";
       await user.save();
@@ -144,12 +148,7 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ msg: "Incorrect password. Please try again." });
     }
 
-    // Auto-verify user on valid password match
-    if (!user.verified) {
-      user.verified = true;
-      await user.save();
-    }
-
+    if (!user.verified) return res.status(403).json({ msg: "Email verification required." });
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET || "secret",

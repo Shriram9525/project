@@ -11,4 +11,4 @@ COPY zomato_analyis/ /app/zomato_analyis/
 ENV NODE_ENV=production PORT=10000
 USER node
 EXPOSE 10000
-CMD ["sh","-c","/opt/api/bin/gunicorn --chdir /app/zomato_analyis -b 127.0.0.1:7000 api_server:app & exec node server.js"]
+CMD ["sh","-c","/opt/api/bin/gunicorn --chdir /app/zomato_analyis -b 127.0.0.1:7000 api_server:app & node importData.js && exec node server.js"]
